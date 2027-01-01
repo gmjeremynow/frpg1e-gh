@@ -7,13 +7,17 @@ export function scaledXP(base, step, aex, from = 2) {
   return { xp, xpStep: aex ? Math.round(step * (1 + aex)) : step };
 }
 
-export function clericClasses(cleric) {
+/** Cleric proficiency slots (DSG Table 10 = WSG Table 1): initial weapon, initial nonweapon, +1/+1 every 4 levels. */
+const CLERIC_PROF_SLOTS = [2, 3, 1, 1, 4];
+
+export function clericClasses(cleric, clericSlots = CLERIC_PROF_SLOTS) {
   const { label, setting, ...base } = cleric;
   const out = {};
   for (const [k, d] of Object.entries(DEITIES)) {
     const c = d.cleric;
     const { xp, xpStep } = scaledXP(cleric.xp, cleric.xpStep, c.aex, c.aexFrom ?? 2);
-    out[`gh_${k}`] = { ...base, label: `Cleric of ${d.name} (GA)`, as: "cleric", source: "GA", deity: k, xp, xpStep,
+    out[`gh_${k}`] = { ...base, label: `Cleric of ${d.name}`, as: "cleric", source: "GA", deity: k, xp, xpStep,
+      nonProf: c.nonProf ?? cleric.nonProf ?? -3, profSlots: c.profSlots ?? clericSlots,
       spells: [{ list: "cleric", progression: "cleric" }] };
   }
   return out;
